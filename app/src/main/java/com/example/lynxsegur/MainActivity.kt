@@ -6,14 +6,21 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.material3.Button
@@ -35,6 +42,15 @@ import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import kotlinx.serialization.Serializable
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
+import androidx.compose.ui.text.style.TextDecoration
 
 
 @Serializable object LynxSegur
@@ -42,6 +58,7 @@ import androidx.compose.material3.ButtonDefaults
 @Serializable object Login
 
 @Serializable object Register
+@Serializable object MainApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,12 +78,14 @@ class MainActivity : ComponentActivity() {
                         composable<LynxSegur> { LynxSegur(navController) }
                         composable<Login> { Login(navController) }
                         composable<Register> { Register(navController) }
+                        composable<MainApp> { MainApp(navController)}
                     }
                 }
             }
         }
     }
 }
+
 
 @Composable
 fun LynxSegur(navController: NavHostController){
@@ -82,10 +101,10 @@ fun LynxSegur(navController: NavHostController){
             painter = icon,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.height(416.dp)
+            modifier = Modifier.height(348.dp)
         )
 
-        Spacer(modifier = Modifier.height(56.dp))
+        Spacer(modifier = Modifier.height(160.dp))
 
         Button(
             onClick = {navController.navigate(Login)},
@@ -111,12 +130,199 @@ fun LynxSegur(navController: NavHostController){
 
 @Composable
 fun Login(navController: NavHostController){
+    val icon = painterResource(R.drawable.icon_logo)
+    var userName by remember { mutableStateOf(" ") }
+    var passUser by remember { mutableStateOf(" ") }
+
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Row(
+            modifier = Modifier.background(Color(0xFFE6AA05))
+                .height(120.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ){
+            Spacer(modifier = Modifier.width(24.dp))
+            Image(
+                painter = icon,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.height(70.dp)
+                    .width(40.dp)
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(32.dp))
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(56.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Spacer(modifier = Modifier.height(120.dp))
+
+        Text("Login", color = Color(0xFFE6AA05), fontSize = 40.sp)
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Text("User/Email", color = Color(0xFFE6AA05))
+        TextField(
+            value = userName,
+            onValueChange = { userName = it },
+            shape = RoundedCornerShape(24.dp),
+            label = { Text("Username", color = Color.Black) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.account_circle),
+                    contentDescription = "User Icon",
+                    tint = Color.Black,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            singleLine = true,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFFE6AA05),
+                unfocusedContainerColor = Color(0xFFE6AA05),
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Text("Password", color = Color(0xFFE6AA05))
+        TextField(
+            value = passUser,
+            onValueChange = { passUser = it },
+            shape = RoundedCornerShape(24.dp),
+            label = { Text("Password", color = Color.Black) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.lock),
+                    contentDescription = "Pass Lock",
+                    tint = Color.Black,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            singleLine = true,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFFE6AA05),
+                unfocusedContainerColor = Color(0xFFE6AA05),
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Button(
+            onClick = {navController.navigate(MainApp)},
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFE6AA05)
+            )
+        ) {
+            Text("Login", fontSize = 24.sp, color = Color.Black)
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Don't have an account? ",
+                color = Color(0xFFE6AA05)
+            )
+            Text(
+                text = "Sign In",
+                color = Color(0xFFE6AA05),
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable {
+                    navController.navigate(Register)
+                }
+            )
+        }
+
+
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Button(
+            onClick = {navController.navigate(LynxSegur)},
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFE6AA05)
+            )
+        ) {
+            Text("Back", fontSize = 24.sp, color = Color.Black)
+        }
+    }
 
 }
 
 @Composable
 fun Register(navController: NavController){
+    val icon = painterResource(R.drawable.icon_logo)
 
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Row(
+            modifier = Modifier.background(Color(0xFFE6AA05))
+                .height(120.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ){
+            Spacer(modifier = Modifier.width(24.dp))
+            Image(
+                painter = icon,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.height(70.dp)
+                    .width(40.dp)
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(32.dp))
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(56.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Button(
+            onClick = {navController.navigate(LynxSegur)},
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFE6AA05)
+            )
+        ) {
+            Text("Back", fontSize = 24.sp, color = Color.Black)
+        }
+    }
+
+}
+
+@Composable
+fun MainApp(navController: NavController){
+    Column(
+        modifier = Modifier.fillMaxSize().padding(56.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Button(
+            onClick = {navController.navigate(LynxSegur)},
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFE6AA05)
+            )
+        ) {
+            Text("Back", fontSize = 24.sp, color = Color.Black)
+        }
+    }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
@@ -133,5 +339,20 @@ fun LynxSegurPreview(){
             )
             LynxSegur(navController)
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun LoginPreview(){
+    val navController = rememberNavController()
+    LynxSegurTheme {
+        Image(
+            painter = painterResource(id = R.drawable.background),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxSize()
+        )
+        Login(navController)
     }
 }
