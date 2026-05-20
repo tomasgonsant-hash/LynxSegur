@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.material3.Button
@@ -50,7 +51,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.shadow
-
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 
 
@@ -90,11 +92,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun LynxSegur(navController: NavHostController){
-    val icon = painterResource(R.drawable.lynxsegur)
+    val icon = painterResource(R.drawable.icon_logo_novo)
 
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(56.dp),
+        modifier = Modifier.fillMaxSize().padding(80.dp),
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -102,10 +104,15 @@ fun LynxSegur(navController: NavHostController){
             painter = icon,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.height(348.dp)
+            modifier = Modifier.height(316.dp)
         )
-
-        Spacer(modifier = Modifier.height(160.dp))
+        Spacer(modifier = Modifier.height(32.dp))
+        Text(
+            text = "LynxSegur",
+            color = Color(0xFFE6AA05),
+            fontSize = 48.sp
+        )
+        Spacer(modifier = Modifier.height(140.dp))
 
         Button(
             onClick = {navController.navigate(Login)},
@@ -131,9 +138,9 @@ fun LynxSegur(navController: NavHostController){
 
 @Composable
 fun Login(navController: NavHostController){
-    val icon = painterResource(R.drawable.icon_logo)
-    var userName by remember { mutableStateOf(" ") }
-    var passUser by remember { mutableStateOf(" ") }
+    val icon = painterResource(R.drawable.icon_logo_novo)
+    var userName by remember { mutableStateOf("") }
+    var passUser by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -188,6 +195,8 @@ fun Login(navController: NavHostController){
                 .padding(vertical = 8.dp),
             singleLine = true,
             colors = TextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
                 focusedContainerColor = Color(0xFFE6AA05),
                 unfocusedContainerColor = Color(0xFFE6AA05),
                 focusedIndicatorColor = Color.Transparent,
@@ -215,7 +224,11 @@ fun Login(navController: NavHostController){
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             colors = TextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
                 focusedContainerColor = Color(0xFFE6AA05),
                 unfocusedContainerColor = Color(0xFFE6AA05),
                 focusedIndicatorColor = Color.Transparent,
@@ -267,10 +280,10 @@ fun Login(navController: NavHostController){
 
 @Composable
 fun Register(navController: NavController){
-    val icon = painterResource(R.drawable.icon_logo)
-    var userName by remember { mutableStateOf(" ") }
-    var passUser by remember {mutableStateOf(" ")}
-    var confirmPass by remember { mutableStateOf(" ") }
+    val icon = painterResource(R.drawable.icon_logo_novo)
+    var userName by remember { mutableStateOf("") }
+    var passUser by remember {mutableStateOf("")}
+    var confirmPass by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -328,6 +341,8 @@ fun Register(navController: NavController){
                 .padding(vertical = 8.dp),
             singleLine = true,
             colors = TextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
                 focusedContainerColor = Color(0xFFE6AA05),
                 unfocusedContainerColor = Color(0xFFE6AA05),
                 focusedIndicatorColor = Color.Transparent,
@@ -355,7 +370,11 @@ fun Register(navController: NavController){
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             colors = TextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
                 focusedContainerColor = Color(0xFFE6AA05),
                 unfocusedContainerColor = Color(0xFFE6AA05),
                 focusedIndicatorColor = Color.Transparent,
@@ -383,7 +402,11 @@ fun Register(navController: NavController){
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             colors = TextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
                 focusedContainerColor = Color(0xFFE6AA05),
                 unfocusedContainerColor = Color(0xFFE6AA05),
                 focusedIndicatorColor = Color.Transparent,
@@ -412,7 +435,7 @@ fun Register(navController: NavController){
                 color = Color(0xFFE6AA05),
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable {
-                    navController.navigate(Register)
+                    navController.navigate(Login)
                 }
             )
         }
