@@ -1,7 +1,6 @@
 package com.example.lynxsegur
 
 import android.os.Bundle
-import android.service.controls.Control
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,6 +25,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +41,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
+import com.example.lynxsegur.ui.theme.aldrich
 import kotlinx.serialization.Serializable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextDecoration
 @Serializable object Login
 
 @Serializable object Register
+@Serializable object ResetPassword
 @Serializable object MainApp
 
 class MainActivity : ComponentActivity() {
@@ -82,6 +84,7 @@ class MainActivity : ComponentActivity() {
                         composable<Login> { Login(navController) }
                         composable<Register> { Register(navController) }
                         composable<MainApp> { MainApp(navController)}
+                        composable<ResetPassword> {ResetPassword(navController)}
                     }
                 }
             }
@@ -96,48 +99,61 @@ fun LynxSegur(navController: NavHostController){
 
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(80.dp),
-        verticalArrangement = Arrangement.Top,
+        modifier = Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 60.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
             painter = icon,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.height(316.dp)
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.height(250.dp)
         )
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "LynxSegur",
             color = Color(0xFFE6AA05),
-            fontSize = 48.sp
+            fontSize = 48.sp,
+            fontFamily = aldrich
         )
-        Spacer(modifier = Modifier.height(140.dp))
+        Spacer(modifier = Modifier.height(60.dp))
 
         Button(
             onClick = {navController.navigate(Login)},
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFFE6AA05)
-            )
+            ),
+            modifier = Modifier.fillMaxWidth(0.7f)
         ) {
-            Text("Login", fontSize = 20.sp, color = Color.Black)
+            Text(
+                text = "Login",
+                fontSize = 20.sp,
+                color = Color.Black,
+                fontFamily = aldrich
+            )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = {navController.navigate(Register)},
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFFE6AA05)
-            )
+            ),
+            modifier = Modifier.fillMaxWidth(0.7f)
         ) {
-            Text("Sign In", fontSize = 20.sp, color = Color.Black)
+            Text(
+                text = "Sign In",
+                fontSize = 20.sp,
+                color = Color.Black,
+                fontFamily = aldrich
+            )
         }
     }
 }
 
 @Composable
-fun Login(navController: NavHostController){
+fun Login(navController: NavHostController) {
     val icon = painterResource(R.drawable.icon_logo_novo)
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
@@ -146,304 +162,500 @@ fun Login(navController: NavHostController){
         modifier = Modifier.fillMaxSize()
     ) {
         Row(
-            modifier = Modifier.background(Color(0xFFE6AA05))
+            modifier = Modifier
+                .background(Color(0xFFE6AA05))
                 .height(120.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Spacer(modifier = Modifier.width(24.dp))
             Image(
                 painter = icon,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.height(70.dp)
+                modifier = Modifier
+                    .height(70.dp)
                     .width(40.dp)
             )
         }
-    }
 
-    Spacer(modifier = Modifier.height(32.dp))
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(56.dp),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Spacer(modifier = Modifier.height(120.dp))
-
-        Text("Login", color = Color(0xFFE6AA05), fontSize = 40.sp)
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Text("User/Email", color = Color(0xFFE6AA05))
-        TextField(
-            value = userName,
-            onValueChange = { userName = it },
-            shape = RoundedCornerShape(24.dp),
-            label = { Text("Username/Email", color = Color.Black) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.account_circle),
-                    contentDescription = "User Icon",
-                    tint = Color.Black,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            singleLine = true,
-            colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedContainerColor = Color(0xFFE6AA05),
-                unfocusedContainerColor = Color(0xFFE6AA05),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
-            )
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Text("Password", color = Color(0xFFE6AA05))
-        TextField(
-            value = passUser,
-            onValueChange = { passUser = it },
-            shape = RoundedCornerShape(24.dp),
-            label = { Text("Password", color = Color.Black) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.lock),
-                    contentDescription = "Pass Lock",
-                    tint = Color.Black,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedContainerColor = Color(0xFFE6AA05),
-                unfocusedContainerColor = Color(0xFFE6AA05),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
-            )
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Button(
-            onClick = {navController.navigate(MainApp)},
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE6AA05)
-            )
+                .fillMaxSize()
+                .padding(horizontal = 56.dp),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Login", fontSize = 24.sp, color = Color.Black)
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+
+            Spacer(modifier = Modifier.height(40.dp))
+
             Text(
-                text = "Don't have an account? ",
-                color = Color(0xFFE6AA05)
-            )
-            Text(
-                text = "Sign In",
+                text = "Login",
                 color = Color(0xFFE6AA05),
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable {
-                    navController.navigate(Register)
-                }
+                fontSize = 40.sp,
+                fontFamily = aldrich
             )
-        }
 
+            Spacer(modifier = Modifier.height(48.dp))
 
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Button(
-            onClick = {navController.navigate(LynxSegur)},
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE6AA05)
+            Text(
+                text = "User/Email",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
             )
-        ) {
-            Text("Back", fontSize = 24.sp, color = Color.Black)
+            TextField(
+                value = userName,
+                onValueChange = { userName = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Username/Email", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.account_circle),
+                        contentDescription = "User Icon",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "Password",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+            )
+            TextField(
+                value = passUser,
+                onValueChange = { passUser = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Password", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lock),
+                        contentDescription = "Pass Lock",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Forgot your password?",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich
+                )
+                Text(
+                    text = "Reset It!",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable {
+                        navController.navigate(ResetPassword)
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Button(
+                onClick = { navController.navigate(MainApp) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE6AA05)
+                )
+            ) {
+                Text(
+                    text = "Login",
+                    fontSize = 24.sp,
+                    color = Color.Black,
+                    fontFamily = aldrich
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Don't have an account? ",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich
+                )
+                Text(
+                    text = "Sign In",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable {
+                        navController.navigate(Register)
+                    }
+                )
+            }
+
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Button(
+                onClick = { navController.navigate(LynxSegur) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE6AA05)
+                )
+            ) {
+                Text(text = "Back",
+                    fontSize = 24.sp,
+                    color = Color.Black,
+                    fontFamily = aldrich
+                )
+            }
         }
     }
-
 }
 
 @Composable
-fun Register(navController: NavController){
+fun Register(navController: NavHostController) {
     val icon = painterResource(R.drawable.icon_logo_novo)
     var userName by remember { mutableStateOf("") }
-    var passUser by remember {mutableStateOf("")}
+    var passUser by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
         Row(
-            modifier = Modifier.background(Color(0xFFE6AA05))
+            modifier = Modifier
+                .background(Color(0xFFE6AA05))
                 .height(120.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Spacer(modifier = Modifier.width(24.dp))
             Image(
                 painter = icon,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.height(70.dp)
+                modifier = Modifier
+                    .height(70.dp)
                     .width(40.dp)
             )
         }
-    }
 
-    Spacer(modifier = Modifier.height(32.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 56.dp),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(40.dp))
+
+            Text(
+                text = "Sign In",
+                color = Color(0xFFE6AA05),
+                fontSize = 40.sp,
+                fontFamily = aldrich
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "Username/Email",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+            )
+            TextField(
+                value = userName,
+                onValueChange = { userName = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Username/Email", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.account_circle),
+                        contentDescription = "User Icon",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "Password",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+            )
+            TextField(
+                value = passUser,
+                onValueChange = { passUser = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Password", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lock),
+                        contentDescription = "Pass Lock",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "Confirm Password",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+            )
+            TextField(
+                value = confirmPass,
+                onValueChange = { confirmPass = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Confirm Password", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lock),
+                        contentDescription = "Pass Lock",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+            Button(
+                onClick = { navController.navigate(MainApp) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE6AA05)
+                )
+            ) {
+                Text(
+                    text = "Register",
+                    fontSize = 24.sp,
+                    color = Color.Black,
+                    fontFamily = aldrich
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Already have an account?",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich
+                )
+                Text(
+                    text = "Login",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable {
+                        navController.navigate(Login)
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(48.dp))
+        }
+    }
+}
+
+@Composable
+fun ResetPassword(navController: NavHostController) {
+    val icon = painterResource(R.drawable.icon_logo_novo)
+    var newPass by remember { mutableStateOf("") }
+    var confirmPass by remember { mutableStateOf("") }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(56.dp),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.fillMaxSize()
     ) {
-        Spacer(modifier = Modifier.height(120.dp))
-
-        Text(
-            text = "Sign In",
-            color = Color(0xFFE6AA05),
-            fontSize = 40.sp
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Text("Username/Email", color = Color(0xFFE6AA05))
-        TextField(
-            value = userName,
-            onValueChange = { userName = it },
-            shape = RoundedCornerShape(24.dp),
-            label = { Text("Username/Email", color = Color.Black) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.account_circle),
-                    contentDescription = "User Icon",
-                    tint = Color.Black,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            singleLine = true,
-            colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedContainerColor = Color(0xFFE6AA05),
-                unfocusedContainerColor = Color(0xFFE6AA05),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
-            )
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-        
-        Text("Password", color = Color(0xFFE6AA05))
-        TextField(
-            value = passUser,
-            onValueChange = { passUser = it },
-            shape = RoundedCornerShape(24.dp),
-            label = { Text("Password", color = Color.Black) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.lock),
-                    contentDescription = "Pass Lock",
-                    tint = Color.Black,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedContainerColor = Color(0xFFE6AA05),
-                unfocusedContainerColor = Color(0xFFE6AA05),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
-            )
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Text("Confirm Password", color = Color(0xFFE6AA05))
-        TextField(
-            value = confirmPass,
-            onValueChange = { confirmPass = it },
-            shape = RoundedCornerShape(24.dp),
-            label = { Text("Confirm Password", color = Color.Black) },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.lock),
-                    contentDescription = "Pass Lock",
-                    tint = Color.Black,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedContainerColor = Color(0xFFE6AA05),
-                unfocusedContainerColor = Color(0xFFE6AA05),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
-            )
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-        Button(
-            onClick = {navController.navigate(MainApp)},
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE6AA05)
-            )
-        ) {
-            Text("Register", fontSize = 24.sp, color = Color.Black)
-        }
         Row(
+            modifier = Modifier
+                .background(Color(0xFFE6AA05))
+                .height(120.dp)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Already have an account?",
-                color = Color(0xFFE6AA05)
-            )
-            Text(
-                text = "Login",
-                color = Color(0xFFE6AA05),
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable {
-                    navController.navigate(Login)
-                }
+            Spacer(modifier = Modifier.width(24.dp))
+            Image(
+                painter = icon,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .height(70.dp)
+                    .width(40.dp)
             )
         }
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(56.dp),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "New Password",
+                color = Color(0xFFE6AA05),
+                fontSize = 32.sp,
+                fontFamily = aldrich
+                )
 
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "New Password",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+                )
+            TextField(
+                value = newPass,
+                onValueChange = { newPass = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("New Password", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lock),
+                        contentDescription = "Pass Lock",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "Confirm Password",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+            )
+            TextField(
+                value = confirmPass,
+                onValueChange = { confirmPass = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Confirm Password", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lock),
+                        contentDescription = "Pass Lock",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(96.dp))
+
+            Button(
+                onClick = { navController.navigate(Login) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE6AA05)
+                )
+            ) {
+                Text(
+                    text = "Back to Login",
+                    fontSize = 24.sp,
+                    color = Color.Black,
+                    fontFamily = aldrich
+                )
+            }
+        }
     }
-
 }
 
 @Composable
@@ -460,7 +672,12 @@ fun MainApp(navController: NavController){
                 containerColor = Color(0xFFE6AA05)
             )
         ) {
-            Text("Back", fontSize = 24.sp, color = Color.Black)
+            Text(
+                text = "Back",
+                fontSize = 24.sp,
+                color = Color.Black,
+                fontFamily = aldrich
+            )
         }
     }
 }
@@ -485,30 +702,68 @@ fun LynxSegurPreview(){
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun LoginPreview(){
+fun LoginPreview() {
     val navController = rememberNavController()
     LynxSegurTheme {
-        Image(
-            painter = painterResource(id = R.drawable.background),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxSize()
-        )
-        Login(navController)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.background),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+            Login(navController)
+        }
     }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun RegisterPreview(){
+fun RegisterPreview() {
     val navController = rememberNavController()
     LynxSegurTheme {
-        Image(
-            painter = painterResource(id = R.drawable.background),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxSize()
-        )
-        Register(navController)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.background),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+            Register(navController)
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun ResetPasswordPreview() {
+    val navController = rememberNavController()
+    LynxSegurTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.background),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+            ResetPassword(navController)
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun MainAppPreview(){
+    val navController = rememberNavController()
+    LynxSegurTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.background),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+            MainApp(navController)
+        }
     }
 }
