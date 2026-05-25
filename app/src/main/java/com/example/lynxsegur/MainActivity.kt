@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,8 +20,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.material3.Button
@@ -64,6 +67,8 @@ import androidx.compose.ui.text.style.TextDecoration
 @Serializable object Register
 @Serializable object ResetPassword
 @Serializable object MainApp
+@Serializable object cameraApp
+@Serializable object alertsApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,6 +90,8 @@ class MainActivity : ComponentActivity() {
                         composable<Register> { Register(navController) }
                         composable<MainApp> { MainApp(navController)}
                         composable<ResetPassword> {ResetPassword(navController)}
+                        composable<cameraApp> {cameraApp(navController)}
+                        composable<alertsApp> {alertsApp(navController)}
                     }
                 }
             }
@@ -660,26 +667,133 @@ fun ResetPassword(navController: NavHostController) {
 
 @Composable
 fun MainApp(navController: NavController){
-    Column(
-        modifier = Modifier.fillMaxSize().padding(56.dp),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    val acc = painterResource(R.drawable.person)
+    val notif = painterResource(R.drawable.notifications)
+    val hamb = painterResource(R.drawable.hamburg)
+    val cam = painterResource(R.drawable.camera)
+    val contCam = painterResource(R.drawable.test1)
+    val alert = painterResource(R.drawable.alert)
 
-        Button(
-            onClick = {navController.navigate(LynxSegur)},
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE6AA05)
-            )
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Row(
+            modifier = Modifier
+                .background(Color(0xFFE6AA05))
+                .height(120.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Back",
-                fontSize = 24.sp,
-                color = Color.Black,
-                fontFamily = aldrich
+            Spacer(modifier = Modifier.width(24.dp))
+            Image(
+                painter = acc,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .height(70.dp)
+                    .width(40.dp)
             )
+            Spacer(modifier = Modifier.width(16.dp))
+            Image(
+                painter = notif,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .height(70.dp)
+                    .width(40.dp)
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Image(
+                painter = hamb,
+                contentDescription = "Menu Hamburguer",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .height(70.dp)
+                    .width(40.dp)
+            )
+            Spacer(modifier = Modifier.width(24.dp))
+        }
+
+        Column(
+            modifier = Modifier
+                .padding(32.dp)
+
+        ) {
+            Spacer(modifier = Modifier.height(120.dp))
+
+            Button(
+                onClick = { navController.navigate(cameraApp) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE6AA05)
+                ),
+                modifier = Modifier.height(160.dp)
+            ) {
+                Image(
+                    painter = cam,
+                    contentDescription = "Icon Camara",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .height(60.dp)
+                        .width(50.dp)
+                )
+
+                Spacer(modifier = Modifier.width(48.dp))
+
+                Image(
+                    painter = contCam,
+                    contentDescription = "Conteudo Camara",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .height(100.dp)
+                        .width(200.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(80.dp))
+
+            Button(
+                onClick = { navController.navigate(alertsApp) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFE6AA05)
+                ),
+                modifier = Modifier
+                    .height(80.dp)
+                    .fillMaxWidth(),
+                
+            ) {
+                Image(
+                    painter = alert,
+                    contentDescription = "Icon Alertas",
+                    modifier = Modifier.size(50.dp)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+
+
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        Row(
+            modifier = Modifier
+                .background(Color(0xFFE6AA05))
+                .height(80.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End
+        ) {
+
         }
     }
+}
+
+@Composable
+fun cameraApp(navController: NavController) {
+
+}
+
+@Composable
+fun alertsApp(navController: NavController){
+
 }
 
 
