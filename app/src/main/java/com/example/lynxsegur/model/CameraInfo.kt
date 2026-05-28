@@ -1,4 +1,4 @@
-package com.example.lynxsegur
+package com.example.lynxsegur.model
 
 import kotlinx.serialization.Serializable
 
