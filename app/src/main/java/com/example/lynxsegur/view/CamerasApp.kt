@@ -1,7 +1,10 @@
 package com.example.lynxsegur.view
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.lynxsegur.AlertsApp
 import com.example.lynxsegur.CameraApp
 import com.example.lynxsegur.model.CameraInfo
 import com.example.lynxsegur.R
@@ -49,7 +54,7 @@ import com.example.lynxsegur.viewmodel.CamerasViewModel
 @Composable
 fun CamerasApp(
     navController: NavHostController,
-    viewModel: CamerasViewModel = viewModel()
+    viewModel: CamerasViewModel = viewModel(LocalActivity.current as ComponentActivity)
 ) {
     val ico = painterResource(R.drawable.icon_logo_novo)
     val hamb = painterResource(R.drawable.hamburg)
@@ -103,7 +108,7 @@ fun CamerasApp(
             Spacer(modifier = Modifier.width(24.dp))
         }
 
-        Spacer(modifier = Modifier.height(72.dp))
+        Spacer(modifier = Modifier.height(64.dp))
 
         LazyColumn(
             modifier = Modifier
@@ -114,11 +119,20 @@ fun CamerasApp(
             horizontalAlignment = Alignment.CenterHorizontally,
 
         ) {
+            item{
+                Text(
+                    text = "Cameras",
+                    fontSize = 32.sp,
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
 
             items(camList) { camera ->
                 Button(
                     onClick = {
-                        navController.navigate(CameraApp)
+                        navController.navigate(CameraApp(id = camera.id))
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -250,6 +264,7 @@ fun CamerasApp(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
+
             Image(
                 painter = alert,
                 contentDescription = null,
@@ -257,6 +272,7 @@ fun CamerasApp(
                     .height(70.dp)
                     .width(40.dp)
                     .offset(y = (-15).dp)
+                    .clickable{ navController.navigate(AlertsApp) }
             )
 
             Box(

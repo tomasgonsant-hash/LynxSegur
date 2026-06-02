@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import kotlinx.serialization.Serializable
 import com.example.lynxsegur.view.LynxSegur
@@ -33,7 +34,7 @@ import com.example.lynxsegur.view.AlertsApp
 @Serializable object ResetPassword
 @Serializable object MainApp
 @Serializable object CamerasApp
-@Serializable object CameraApp
+@Serializable data class CameraApp(val id: Int)
 @Serializable object AlertsApp
 
 class MainActivity : ComponentActivity() {
@@ -57,7 +58,10 @@ class MainActivity : ComponentActivity() {
                         composable<MainApp> { MainApp(navController)}
                         composable<ResetPassword> {ResetPassword(navController)}
                         composable<CamerasApp> {CamerasApp(navController)}
-                        composable<CameraApp> {CameraApp(navController)}
+                        composable<CameraApp> { backStackEntry ->
+                            val data: CameraApp = backStackEntry.toRoute()
+                            CameraApp(data)
+                        }
                         composable<AlertsApp> {AlertsApp(navController)}
                     }
                 }

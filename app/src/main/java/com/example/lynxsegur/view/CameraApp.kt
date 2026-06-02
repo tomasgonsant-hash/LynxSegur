@@ -1,5 +1,7 @@
 package com.example.lynxsegur.view
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,23 +21,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.lynxsegur.CameraApp
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
+import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.CamerasViewModel
+
 
 @Composable
 fun CameraApp(
-    navController: NavHostController,
-    viewModel: CamerasViewModel = remember { CamerasViewModel() }
+    cameraData: CameraApp,
+    viewModel: CamerasViewModel = viewModel(LocalActivity.current as ComponentActivity)
 ){
     val ico = painterResource(R.drawable.icon_logo_novo)
     val hamb = painterResource(R.drawable.hamburg)
+    val cam = painterResource(R.drawable.camera)
+    val contCam = painterResource(R.drawable.test1)
 
+    val camera = viewModel.list.find { it.id == cameraData.id }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -78,23 +89,44 @@ fun CameraApp(
         ){
             Spacer(modifier = Modifier.height(40.dp))
 
+            if (camera != null){
+                Text(
+                    text = "Name: ${camera.name}",
+                    fontFamily = aldrich,
+                    fontSize = 20.sp,
+                    color = Color(0xFFE6AA05)
+                )
+                Text(
+                    text = "Location: ${camera.local}",
+                    fontFamily = aldrich,
+                    fontSize = 20.sp,
+                    color = Color(0xFFE6AA05)
+                )
+            } else {
+                Text(
+                    text = "Camera not found",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich,
+                    fontSize = 20.sp
+                )
+            }
         }
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun CameraAppPreview(){
-    val navController = rememberNavController()
-    LynxSegurTheme {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(id = R.drawable.background),
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize()
-            )
-            CameraApp(navController)
-        }
-    }
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun CameraAppPreview(){
+//    val navController = rememberNavController()
+//    LynxSegurTheme {
+//        Box(modifier = Modifier.fillMaxSize()) {
+//            Image(
+//                painter = painterResource(id = R.drawable.background),
+//                contentDescription = null,
+//                contentScale = ContentScale.FillBounds,
+//                modifier = Modifier.fillMaxSize()
+//            )
+//            CameraApp(navController, 1)
+//        }
+//    }
+//}
