@@ -11,7 +11,7 @@ class CamerasViewModel: ViewModel() {
     private var nextId = 1
 
     fun addCamera(name: String, local: String){
-        if (name.isNotBlank()){
+        if (name.isNotBlank() && local.isNotBlank()){
             _list.add(CameraInfo(id = nextId, name = name, local = local, isOnline = true))
             nextId++
         }

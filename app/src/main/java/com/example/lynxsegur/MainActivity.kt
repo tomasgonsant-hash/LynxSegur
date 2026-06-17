@@ -60,7 +60,10 @@ class MainActivity : ComponentActivity() {
                         composable<CamerasApp> {CamerasApp(navController)}
                         composable<CameraApp> { backStackEntry ->
                             val data: CameraApp = backStackEntry.toRoute()
-                            CameraApp(data)
+                            CameraApp(
+                                navController,
+                                data
+                            )
                         }
                         composable<AlertsApp> {AlertsApp(navController)}
                     }
