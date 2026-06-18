@@ -93,7 +93,7 @@ fun Register(navController: NavHostController) {
             Spacer(modifier = Modifier.height(48.dp))
 
             Text(
-                text = "Username/Email",
+                text = "Email",
                 color = Color(0xFFE6AA05),
                 fontFamily = aldrich
             )
@@ -101,7 +101,7 @@ fun Register(navController: NavHostController) {
                 value = userName,
                 onValueChange = { userName = it },
                 shape = RoundedCornerShape(24.dp),
-                label = { Text("Username/Email", color = Color.Black, fontFamily = aldrich) },
+                label = { Text("Email", color = Color.Black, fontFamily = aldrich) },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(id = R.drawable.account_circle),

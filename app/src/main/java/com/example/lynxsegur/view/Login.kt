@@ -95,7 +95,7 @@ fun Login(navController: NavHostController) {
             Spacer(modifier = Modifier.height(48.dp))
 
             Text(
-                text = "User/Email",
+                text = "Email",
                 color = Color(0xFFE6AA05),
                 fontFamily = aldrich
             )
@@ -103,7 +103,7 @@ fun Login(navController: NavHostController) {
                 value = userName,
                 onValueChange = { userName = it },
                 shape = RoundedCornerShape(24.dp),
-                label = { Text("Username/Email", color = Color.Black, fontFamily = aldrich) },
+                label = { Text("Email", color = Color.Black, fontFamily = aldrich) },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(id = R.drawable.account_circle),
