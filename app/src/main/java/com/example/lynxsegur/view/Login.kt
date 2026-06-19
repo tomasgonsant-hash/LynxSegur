@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.LynxSegur
@@ -47,12 +48,16 @@ import com.example.lynxsegur.Register
 import com.example.lynxsegur.ResetPassword
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
+import com.example.lynxsegur.viewmodel.AuthViewModel
 
 @Composable
 fun Login(navController: NavHostController) {
     val icon = painterResource(R.drawable.icon_logo_novo)
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
+
+    val authViewModel: AuthViewModel = viewModel()
+    var errorText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -184,7 +189,15 @@ fun Login(navController: NavHostController) {
             Spacer(modifier = Modifier.height(48.dp))
 
             Button(
-                onClick = { navController.navigate(MainApp) },
+                onClick = {
+                    authViewModel.login(userName, passUser) { user ->
+                        if (user != null) {
+                            navController.navigate(MainApp)
+                        } else {
+                            errorText = "Dados incorretos!"
+                        }
+                    }
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE6AA05)
                 )

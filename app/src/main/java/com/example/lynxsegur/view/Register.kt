@@ -38,13 +38,16 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.Login
 import com.example.lynxsegur.MainApp
 import com.example.lynxsegur.R
+import com.example.lynxsegur.model.UserInfo
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
+import com.example.lynxsegur.viewmodel.AuthViewModel
 
 @Composable
 fun Register(navController: NavHostController) {
@@ -52,6 +55,8 @@ fun Register(navController: NavHostController) {
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
+
+    val authViewModel: AuthViewModel = viewModel()
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -198,7 +203,14 @@ fun Register(navController: NavHostController) {
 
             Spacer(modifier = Modifier.height(48.dp))
             Button(
-                onClick = { navController.navigate(MainApp) },
+                onClick = {
+                    if (userName.isNotEmpty() && passUser == confirmPass){
+                        val newUser = UserInfo(email = userName, password = passUser)
+                        authViewModel.register(newUser) {
+                            navController.navigate(MainApp)
+                        }
+                    }
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE6AA05)
                 )
