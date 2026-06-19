@@ -36,18 +36,23 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.Login
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
-
+import com.example.lynxsegur.viewmodel.AuthViewModel
 @Composable
 fun ResetPassword(navController: NavHostController) {
     val icon = painterResource(R.drawable.icon_logo_novo)
+    var user by remember { mutableStateOf("") }
     var newPass by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
+
+    val authViewModel: AuthViewModel = viewModel()
+    var errorText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -82,6 +87,40 @@ fun ResetPassword(navController: NavHostController) {
                 color = Color(0xFFE6AA05),
                 fontSize = 32.sp,
                 fontFamily = aldrich
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Text(
+                text = "Email",
+                color = Color(0xFFE6AA05),
+                fontFamily = aldrich
+            )
+            TextField(
+                value = user,
+                onValueChange = { user = it },
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("Email", color = Color.Black, fontFamily = aldrich) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.account_circle),
+                        contentDescription = "User Icon",
+                        tint = Color.Black,
+                        modifier = Modifier.size(32.dp)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                singleLine = true,
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    focusedContainerColor = Color(0xFFE6AA05),
+                    unfocusedContainerColor = Color(0xFFE6AA05),
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
             )
 
             Spacer(modifier = Modifier.height(48.dp))
@@ -156,16 +195,26 @@ fun ResetPassword(navController: NavHostController) {
                 )
             )
 
-            Spacer(modifier = Modifier.height(96.dp))
+            Spacer(modifier = Modifier.height(88.dp))
 
             Button(
-                onClick = { navController.navigate(Login) },
+                onClick = {
+                    if (user.endsWith("@gmail.com") && newPass == confirmPass && user.isNotEmpty()) {
+                        authViewModel.resetPassword(user, newPass) { ok ->
+                            if (ok) {
+                                navController.navigate((Login))
+                            } else {
+                                errorText = "Dados incorretos!"
+                            }
+                        }
+                    }
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE6AA05)
-                )
+                ) 
             ) {
                 Text(
-                    text = "Back to Login",
+                    text = "Reset",
                     fontSize = 24.sp,
                     color = Color.Black,
                     fontFamily = aldrich

@@ -25,4 +25,11 @@ class AuthViewModel(application: Application) : AndroidViewModel(application){
             onResult(user)
         }
     }
+
+    fun resetPassword(email: String, newPass: String, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val rowsAffected = userDao.updatePassword(email, newPass)
+            onResult(rowsAffected > 0)
+        }
+    }
 }

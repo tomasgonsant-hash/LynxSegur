@@ -190,12 +190,16 @@ fun Login(navController: NavHostController) {
 
             Button(
                 onClick = {
-                    authViewModel.login(userName, passUser) { user ->
-                        if (user != null) {
-                            navController.navigate(MainApp)
-                        } else {
-                            errorText = "Dados incorretos!"
+                    if(userName.endsWith("@gmail.com")){
+                        authViewModel.login(userName, passUser) { user ->
+                            if (user != null) {
+                                navController.navigate(MainApp)
+                            } else {
+                                errorText = "Dados incorretos!"
+                            }
                         }
+                    } else {
+                        errorText = "Usem em email: exp: ola@gmail.com"
                     }
                 },
                 colors = ButtonDefaults.buttonColors(

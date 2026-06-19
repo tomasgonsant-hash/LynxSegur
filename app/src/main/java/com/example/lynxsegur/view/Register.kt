@@ -204,7 +204,7 @@ fun Register(navController: NavHostController) {
             Spacer(modifier = Modifier.height(48.dp))
             Button(
                 onClick = {
-                    if (userName.isNotEmpty() && passUser == confirmPass){
+                    if (userName.endsWith("@gmail.com") && userName.isNotEmpty() && passUser == confirmPass){
                         val newUser = UserInfo(email = userName, password = passUser)
                         authViewModel.register(newUser) {
                             navController.navigate(MainApp)
