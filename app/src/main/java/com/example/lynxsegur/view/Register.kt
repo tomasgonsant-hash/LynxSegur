@@ -57,6 +57,7 @@ fun Register(navController: NavHostController) {
     var confirmPass by remember { mutableStateOf("") }
 
     val authViewModel: AuthViewModel = viewModel()
+    var errorText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -201,10 +202,26 @@ fun Register(navController: NavHostController) {
                 )
             )
 
+            if (errorText.isNotEmpty()) {
+                Text(
+                    text = errorText,
+                    color = Color.Red,
+                    fontFamily = aldrich,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
+
             Spacer(modifier = Modifier.height(48.dp))
+
             Button(
                 onClick = {
-                    if (userName.endsWith("@gmail.com") && userName.isNotEmpty() && passUser == confirmPass){
+                    if (userName.isEmpty()) {
+                        errorText = "Email cannot be empty"
+                    } else if (!userName.endsWith("@gmail.com")) {
+                        errorText = "Invalid email"
+                    } else if (passUser != confirmPass) {
+                        errorText = "Passwords do not match"
+                    } else {
                         val newUser = UserInfo(email = userName, password = passUser)
                         authViewModel.register(newUser) {
                             navController.navigate(MainApp)

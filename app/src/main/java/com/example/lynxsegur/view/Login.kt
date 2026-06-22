@@ -186,20 +186,33 @@ fun Login(navController: NavHostController) {
                 )
             }
 
+            if (errorText.isNotEmpty()) {
+                Text(
+                    text = errorText,
+                    color = Color.Red,
+                    fontFamily = aldrich,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
+
             Spacer(modifier = Modifier.height(48.dp))
 
             Button(
                 onClick = {
-                    if(userName.endsWith("@gmail.com")){
+                    if (userName.isEmpty()) {
+                        errorText = "Insert an email"
+                    } else if (!userName.endsWith("@gmail.com")) {
+                        errorText = "Use a valid email"
+                    } else if (passUser.isEmpty()) {
+                        errorText = "Password cannot be empty"
+                    } else {
                         authViewModel.login(userName, passUser) { user ->
                             if (user != null) {
                                 navController.navigate(MainApp)
                             } else {
-                                errorText = "Dados incorretos!"
+                                errorText = "Incorrect Email or Password!"
                             }
                         }
-                    } else {
-                        errorText = "Usem em email: exp: ola@gmail.com"
                     }
                 },
                 colors = ButtonDefaults.buttonColors(

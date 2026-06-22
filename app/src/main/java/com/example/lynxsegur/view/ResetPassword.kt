@@ -195,16 +195,31 @@ fun ResetPassword(navController: NavHostController) {
                 )
             )
 
+            if (errorText.isNotEmpty()) {
+                Text(
+                    text = errorText,
+                    color = Color.Red,
+                    fontFamily = aldrich,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
+
             Spacer(modifier = Modifier.height(88.dp))
 
             Button(
                 onClick = {
-                    if (user.endsWith("@gmail.com") && newPass == confirmPass && user.isNotEmpty()) {
+                    if (user.isEmpty()) {
+                        errorText = "Email cannot be empty"
+                    } else if (newPass.isEmpty()) {
+                        errorText = "Password cannot be empty"
+                    } else if (newPass != confirmPass) {
+                        errorText = "Passwords do not match"
+                    } else {
                         authViewModel.resetPassword(user, newPass) { ok ->
                             if (ok) {
-                                navController.navigate((Login))
+                                navController.navigate(Login)
                             } else {
-                                errorText = "Dados incorretos!"
+                                errorText = "Incorrect data!"
                             }
                         }
                     }
