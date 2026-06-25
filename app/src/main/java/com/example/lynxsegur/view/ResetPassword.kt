@@ -38,20 +38,34 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.Login
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.AuthViewModel
+
 @Composable
 fun ResetPassword(navController: NavHostController) {
+    val authViewModel: AuthViewModel = viewModel()
+    ResetPasswordContent(
+        onResetClick = { email, newPass, onResult ->
+            authViewModel.resetPassword(email, newPass, onResult)
+        },
+        onNavigate = { route ->
+            navController.navigate(route)
+        }
+    )
+}
+
+@Composable
+fun ResetPasswordContent(
+    onResetClick: (String, String, (Boolean) -> Unit) -> Unit,
+    onNavigate: (Any) -> Unit
+) {
     val icon = painterResource(R.drawable.icon_logo_novo)
     var user by remember { mutableStateOf("") }
     var newPass by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
-
-    val authViewModel: AuthViewModel = viewModel()
     var errorText by remember { mutableStateOf("") }
 
     Column(
@@ -215,9 +229,9 @@ fun ResetPassword(navController: NavHostController) {
                     } else if (newPass != confirmPass) {
                         errorText = "Passwords do not match"
                     } else {
-                        authViewModel.resetPassword(user, newPass) { ok ->
+                        onResetClick(user, newPass) { ok ->
                             if (ok) {
-                                navController.navigate(Login)
+                                onNavigate(Login)
                             } else {
                                 errorText = "Incorrect data!"
                             }
@@ -242,7 +256,6 @@ fun ResetPassword(navController: NavHostController) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ResetPasswordPreview() {
-    val navController = rememberNavController()
     LynxSegurTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
@@ -251,7 +264,10 @@ fun ResetPasswordPreview() {
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )
-            ResetPassword(navController)
+            ResetPasswordContent(
+                onResetClick = { _, _, _ -> },
+                onNavigate = {}
+            )
         }
     }
 }

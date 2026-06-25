@@ -40,23 +40,37 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.LynxSegur
 import com.example.lynxsegur.MainApp
 import com.example.lynxsegur.R
 import com.example.lynxsegur.Register
 import com.example.lynxsegur.ResetPassword
+import com.example.lynxsegur.model.UserInfo
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.AuthViewModel
 
 @Composable
 fun Login(navController: NavHostController) {
+    val authViewModel: AuthViewModel = viewModel()
+    LoginContent(
+        onLoginClick = { email, pass, onResult ->
+            authViewModel.login(email, pass, onResult)
+        },
+        onNavigate = { route ->
+            navController.navigate(route)
+        }
+    )
+}
+
+@Composable
+fun LoginContent(
+    onLoginClick: (String, String, (UserInfo?) -> Unit) -> Unit,
+    onNavigate: (Any) -> Unit
+) {
     val icon = painterResource(R.drawable.icon_logo_novo)
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
-
-    val authViewModel: AuthViewModel = viewModel()
     var errorText by remember { mutableStateOf("") }
 
     Column(
@@ -181,7 +195,7 @@ fun Login(navController: NavHostController) {
                     fontFamily = aldrich,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        navController.navigate(ResetPassword)
+                        onNavigate(ResetPassword)
                     }
                 )
             }
@@ -206,9 +220,9 @@ fun Login(navController: NavHostController) {
                     } else if (passUser.isEmpty()) {
                         errorText = "Password cannot be empty"
                     } else {
-                        authViewModel.login(userName, passUser) { user ->
+                        onLoginClick(userName, passUser) { user ->
                             if (user != null) {
-                                navController.navigate(MainApp)
+                                onNavigate(MainApp)
                             } else {
                                 errorText = "Incorrect Email or Password!"
                             }
@@ -240,7 +254,7 @@ fun Login(navController: NavHostController) {
                     fontFamily = aldrich,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        navController.navigate(Register)
+                        onNavigate(Register)
                     }
                 )
             }
@@ -249,7 +263,7 @@ fun Login(navController: NavHostController) {
             Spacer(modifier = Modifier.height(48.dp))
 
             Button(
-                onClick = { navController.navigate(LynxSegur) },
+                onClick = { onNavigate(LynxSegur) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE6AA05)
                 )
@@ -267,7 +281,6 @@ fun Login(navController: NavHostController) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun LoginPreview() {
-    val navController = rememberNavController()
     LynxSegurTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
@@ -276,7 +289,10 @@ fun LoginPreview() {
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )
-            Login(navController)
+            LoginContent(
+                onLoginClick = { _, _, _ -> },
+                onNavigate = {}
+            )
         }
     }
 }

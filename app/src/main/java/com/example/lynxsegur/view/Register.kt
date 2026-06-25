@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.Login
 import com.example.lynxsegur.MainApp
 import com.example.lynxsegur.R
@@ -51,12 +50,26 @@ import com.example.lynxsegur.viewmodel.AuthViewModel
 
 @Composable
 fun Register(navController: NavHostController) {
+    val authViewModel: AuthViewModel = viewModel()
+    RegisterContent(
+        onRegisterClick = { newUser, onSuccess ->
+            authViewModel.register(newUser, onSuccess)
+        },
+        onNavigate = { route ->
+            navController.navigate(route)
+        }
+    )
+}
+
+@Composable
+fun RegisterContent(
+    onRegisterClick: (UserInfo, () -> Unit) -> Unit,
+    onNavigate: (Any) -> Unit
+) {
     val icon = painterResource(R.drawable.icon_logo_novo)
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
-
-    val authViewModel: AuthViewModel = viewModel()
     var errorText by remember { mutableStateOf("") }
 
     Column(
@@ -223,8 +236,8 @@ fun Register(navController: NavHostController) {
                         errorText = "Passwords do not match"
                     } else {
                         val newUser = UserInfo(email = userName, password = passUser)
-                        authViewModel.register(newUser) {
-                            navController.navigate(MainApp)
+                        onRegisterClick(newUser) {
+                            onNavigate(MainApp)
                         }
                     }
                 },
@@ -253,7 +266,7 @@ fun Register(navController: NavHostController) {
                     fontFamily = aldrich,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        navController.navigate(Login)
+                        onNavigate(Login)
                     }
                 )
             }
@@ -266,7 +279,6 @@ fun Register(navController: NavHostController) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun RegisterPreview() {
-    val navController = rememberNavController()
     LynxSegurTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
@@ -275,7 +287,10 @@ fun RegisterPreview() {
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )
-            Register(navController)
+            RegisterContent(
+                onRegisterClick = { _, _ -> },
+                onNavigate = {}
+            )
         }
     }
 }
