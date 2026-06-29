@@ -46,6 +46,9 @@ import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.CamerasViewModel
+import android.net.Uri
+import android.widget.VideoView
+import androidx.compose.ui.viewinterop.AndroidView
 
 
 @Composable
@@ -65,10 +68,25 @@ fun CameraApp(
     val cam = painterResource(R.drawable.camera)
     val profl = painterResource(R.drawable.person)
 
-    var showNextImage by remember { mutableStateOf(false) }
-    val currentImage = if (showNextImage) contCam2 else contCam
+    // Decidir o tipo de vídeo de forma randómica assim que abre (70% normal, 20% fake, 10% alerta)
+    val videoType = remember(cameraData.id) {
+        val random = (0..100).random()
+        when {
+            random < 70 -> 0 // Normal
+            random < 90 -> 1 // Fake
+            else -> 2        // Alerta
+        }
+    }
 
     val camera = viewModel.list.find { it.id == cameraData.id }
+    val currentIndex = viewModel.list.indexOfFirst { it.id == cameraData.id }
+    val totalCameras = viewModel.list.size
+
+    val videoRes = when(videoType){
+        1 -> camera?.videoFake ?: R.raw.front
+        2 -> camera?.videoAlert ?: R.raw.front
+        else -> camera?.videoNormal ?: R.raw.front
+    }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -134,14 +152,28 @@ fun CameraApp(
                 )
             }
 
-            Image(
-                painter = currentImage,
-                contentDescription = "Content of Camera",
-                contentScale = ContentScale.Fit,
+            Box(
                 modifier = Modifier
                     .height(350.dp)
                     .fillMaxWidth()
-            )
+                    .background(Color.Black),
+                contentAlignment = Alignment.Center
+            ) {
+                AndroidView(
+                    factory = { context ->
+                        VideoView(context).apply {
+                            setVideoURI(Uri.parse("android.resource://${context.packageName}/$videoRes"))
+                            setOnPreparedListener { it.isLooping = true }
+                            start()
+                        }
+                    },
+                    update = { videoView ->
+                        videoView.setVideoURI(Uri.parse("android.resource://${videoView.context.packageName}/$videoRes"))
+                        videoView.start()
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
             Spacer(modifier = Modifier.height(40.dp))
 
@@ -150,11 +182,17 @@ fun CameraApp(
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 Button(
-                    onClick = {showNextImage = false},
+                    onClick = {
+                        if (totalCameras > 0) {
+                            val prevIndex = if (currentIndex > 0) currentIndex - 1 else totalCameras - 1
+                            val prevId = viewModel.list[prevIndex].id
+                            navController.navigate(CameraApp(prevId))
+                        }
+                    },
                     modifier = Modifier.size(60.dp),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (showNextImage) Color(0xFFE6AA05) else Color(0xFF6B4E00)
+                        containerColor = Color(0xFFE6AA05)
                     ),
                     contentPadding = PaddingValues(0.dp)
                 ) {
@@ -166,7 +204,7 @@ fun CameraApp(
                 }
 
                 Button(
-                    onClick = { /*To be Implemented*/ },
+                    onClick = { /* To be Implemented */ },
                     modifier = Modifier.size(60.dp),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
@@ -182,11 +220,17 @@ fun CameraApp(
                 }
 
                 Button(
-                    onClick = {showNextImage = true},
+                    onClick = {
+                        if (totalCameras > 0) {
+                            val nextIndex = (currentIndex + 1) % totalCameras
+                            val nextId = viewModel.list[nextIndex].id
+                            navController.navigate(CameraApp(nextId))
+                        }
+                    },
                     modifier = Modifier.size(60.dp),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (showNextImage) Color(0xFF6B4E00) else Color(0xFFE6AA05)
+                        containerColor = Color(0xFFE6AA05)
                     ),
                     contentPadding = PaddingValues(0.dp)
                 ) {

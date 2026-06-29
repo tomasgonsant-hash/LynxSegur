@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,7 +46,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.AlertsApp
 import com.example.lynxsegur.CameraApp
 import com.example.lynxsegur.MainApp
-import com.example.lynxsegur.model.CameraInfo
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
@@ -68,13 +67,15 @@ fun CamerasApp(
     var newName by remember { mutableStateOf("") }
     var newLocal by remember { mutableStateOf("") }
 
-    val camList = viewModel.list
+    // Garante que existe um utilizador definido para as câmaras aparecerem
+    // Por agora, usamos o 1 como default para teste.
+    LaunchedEffect(Unit) {
+        if (viewModel.currentUserId == -1) {
+            viewModel.currentUserId = 1 
+        }
+    }
 
-//    val camList = listOf(
-//        CameraInfo(1, "Câmara Entrada", "Porta Entrada"),
-//        CameraInfo(2, "Câmara Sala", "Móvel Principal"),
-//        CameraInfo(3, "Câmara Quintal", "Porta Quintal")
-//    )
+    val camList = viewModel.list
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -216,32 +217,43 @@ fun CamerasApp(
                             )
                         )
                         Spacer(modifier = Modifier.height(24.dp))
-                        TextField(
-                            value = newLocal,
-                            onValueChange = { newLocal = it },
-                            label = {
-                                Text(
-                                    text = "Localization",
-                                    color = Color.Black,
-                                    fontFamily = aldrich
-                                )
-                            },
-                            colors = TextFieldDefaults.colors(
-                                focusedTextColor = Color.Black,
-                                unfocusedTextColor = Color.Black,
-                                focusedContainerColor = Color(0xFFE6AA05),
-                                unfocusedContainerColor = Color(0xFFE6AA05),
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent
-                            )
+                        Text(
+                            text = "Select Location:",
+                            fontFamily = aldrich,
+                            color = Color(0xFFE6AA05)
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            listOf("Entrance door", "Living Room", "Backyard").forEach { option ->
+                                Button(
+                                    onClick = { newLocal = option },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if(newLocal == option) Color(0xFF936C00) else Color(0xFFE6AA05)
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 8.dp)
+                                ) {
+                                    Text(
+                                        text = option,
+                                        fontFamily = aldrich,
+                                        fontSize = 12.sp,
+                                        color = Color.Black
+                                    )
+                                }
+                            }
+                        }
+
                         Spacer(modifier = Modifier.height(24.dp))
                         Button(
                             onClick = {
-                                viewModel.addCamera(newName, newLocal)
-                                newName = ""
-                                newLocal = ""
-                                showForm = false
+                                if (newName.isNotBlank() && newLocal.isNotBlank()) {
+                                    viewModel.addCamera(newName, newLocal)
+                                    newName = ""
+                                    newLocal = ""
+                                    showForm = false
+                                }
                             },
                             colors = ButtonDefaults
                                 .buttonColors(Color(0xFFE6AA05))
