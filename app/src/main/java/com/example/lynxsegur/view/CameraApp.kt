@@ -41,6 +41,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.AlertsApp
 import com.example.lynxsegur.CameraApp
+import com.example.lynxsegur.MainApp
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
@@ -87,6 +88,7 @@ fun CameraApp(
                 modifier = Modifier
                     .height(70.dp)
                     .width(40.dp)
+                    .clickable { navController.navigate(MainApp) }
             )
 
             Spacer(modifier = Modifier.weight(1f))
