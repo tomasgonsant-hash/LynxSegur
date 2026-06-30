@@ -1,4 +1,4 @@
-package com.example.lynxsegur.DAO
+package com.example.lynxsegur.dao
 
 import android.graphics.Camera
 import androidx.room.Dao

@@ -204,7 +204,12 @@ fun CameraApp(
                 }
 
                 Button(
-                    onClick = { /* To be Implemented */ },
+                    onClick = {
+                        if (camera != null){
+                            viewModel.triggerAlarm(camera, videoRes)
+                            navController.navigate(AlertsApp)
+                        }
+                    },
                     modifier = Modifier.size(60.dp),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(

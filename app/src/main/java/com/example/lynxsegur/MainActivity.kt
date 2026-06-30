@@ -26,6 +26,8 @@ import com.example.lynxsegur.view.MainApp
 import com.example.lynxsegur.view.CamerasApp
 import com.example.lynxsegur.view.CameraApp
 import com.example.lynxsegur.view.AlertsApp
+import com.example.lynxsegur.AlertApp
+import com.example.lynxsegur.view.AlertApp
 
 
 @Serializable object LynxSegur
@@ -36,6 +38,7 @@ import com.example.lynxsegur.view.AlertsApp
 @Serializable object CamerasApp
 @Serializable data class CameraApp(val id: Int)
 @Serializable object AlertsApp
+@Serializable object AlertApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +69,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         composable<AlertsApp> {AlertsApp(navController)}
+                        composable<AlertApp> { AlertApp(navController) }
                     }
                 }
             }

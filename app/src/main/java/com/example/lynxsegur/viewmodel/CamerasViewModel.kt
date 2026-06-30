@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lynxsegur.R
 import com.example.lynxsegur.database.AppDatabase
+import com.example.lynxsegur.model.AlertInfo
 import com.example.lynxsegur.model.CameraInfo
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -26,6 +27,8 @@ class CamerasViewModel(application: Application) : AndroidViewModel(application)
     val list: List<CameraInfo> get() = _list
 
     private var observationJob: Job? = null
+
+    private val alertDao = db.alertDao()
 
     private fun startObserving(userId: Int) {
         observationJob?.cancel()
@@ -70,6 +73,15 @@ class CamerasViewModel(application: Application) : AndroidViewModel(application)
     fun removeCamera(cameraInfo: CameraInfo) {
         viewModelScope.launch {
             cameraDao.deleteCamera(cameraInfo)
+        }
+    }
+
+    fun triggerAlarm(camera: CameraInfo, videoRes: Int) {
+        if(currentUserId != -1){
+            viewModelScope.launch {
+                val newAlert = AlertInfo(cameraId = camera.id, userId = currentUserId, cameraName = camera.name, timestamp = System.currentTimeMillis(), status = "PENDING", videoRes = videoRes)
+                alertDao.insertAlert(newAlert)
+            }
         }
     }
 }
