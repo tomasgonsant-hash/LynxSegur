@@ -26,21 +26,24 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.lynxsegur.AlertsApp
-import com.example.lynxsegur.CamerasApp
-import com.example.lynxsegur.MainApp
+import com.example.lynxsegur.view.MainAppRoute
+import com.example.lynxsegur.view.CamerasAppRoute
+import com.example.lynxsegur.view.SettingsAppRoute
 import com.example.lynxsegur.R
+import com.example.lynxsegur.model.UserRole
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.AlertsViewModel
 
-
+// Ecrã de detalhe de um alerta específico para validação do utilizador/admin
 @Composable
 fun AlertApp(
     navController: NavHostController,
     viewModel: AlertsViewModel = viewModel(LocalActivity.current as ComponentActivity)
 ) {
+    // Alerta selecionado no ecrã de listagem
     val alert = viewModel.activeAlert
 
+    // Recursos de imagem e ícones
     val icon = painterResource(R.drawable.icon_logo_novo)
     val hamb = painterResource(R.drawable.hamburg)
     val alertIcon = painterResource(R.drawable.alert)
@@ -50,6 +53,7 @@ fun AlertApp(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        // Barra superior
         Row(
             modifier = Modifier
                 .background(Color(0xFFE6AA05))
@@ -60,16 +64,16 @@ fun AlertApp(
             Spacer(modifier = Modifier.width(24.dp))
             Image(
                 painter = icon,
-                contentDescription = "Icon App",
+                contentDescription = "App Icon",
                 modifier = Modifier
                     .height(70.dp)
                     .width(40.dp)
-                    .clickable { navController.navigate(MainApp) }
+                    .clickable { navController.navigate(MainAppRoute) }
             )
             Spacer(modifier = Modifier.weight(1f))
             Image(
                 painter = hamb,
-                contentDescription = "Menu",
+                contentDescription = "Hamburger Menu",
                 modifier = Modifier
                     .height(70.dp)
                     .width(40.dp)
@@ -85,6 +89,7 @@ fun AlertApp(
         ) {
             Spacer(modifier = Modifier.height(40.dp))
 
+            // Verifica se existe um alerta ativo para exibir os detalhes
             if(alert != null) {
                 Text(
                     text = "Alert: ${alert.cameraName}",
@@ -95,6 +100,7 @@ fun AlertApp(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
+                // Reprodução do vídeo que gerou o alerta
                 Box(
                     modifier = Modifier
                         .height(350.dp)
@@ -116,10 +122,12 @@ fun AlertApp(
 
                 Spacer(modifier = Modifier.height(40.dp))
 
+                // Botões para o utilizador marcar o alerta como Verdadeiro ou Falso
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
+                    // Botão "F" para Falso Alarme
                     Button(
                         onClick = {
                             viewModel.resolveAlert(alert.id, false)
@@ -138,10 +146,11 @@ fun AlertApp(
                         )
                     }
 
+                    // Botão "V" para Alerta Verdadeiro
                     Button(
                         onClick = {
                             viewModel.resolveAlert(alert.id, true)
-                            navController.popBackStack() // Volta para a lista
+                            navController.popBackStack() 
                         },
                         modifier = Modifier.size(80.dp),
                         shape = CircleShape,
@@ -157,6 +166,7 @@ fun AlertApp(
                     }
                 }
             } else {
+                // Mensagem caso nenhum alerta seja carregado corretamente
                 Text(
                     text = "No alert found!!!",
                     color = Color.White,
@@ -165,11 +175,13 @@ fun AlertApp(
             }
         }
 
+        // Barra inferior de navegação global
         Row(
             modifier = Modifier.background(Color(0xFFE6AA05)).height(120.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
+            // Destaque visual da secção de alertas ativa
             Box(
                 modifier = Modifier.size(60.dp).offset(y = (-15).dp)
                     .background(Color(0xFF936C00), shape = RoundedCornerShape(12.dp)),
@@ -182,13 +194,14 @@ fun AlertApp(
                 painter = cam,
                 contentDescription = null,
                 modifier = Modifier.height(70.dp).width(40.dp).offset(y = (-15).dp)
-                    .clickable { navController.navigate(CamerasApp) }
+                    .clickable { navController.navigate(CamerasAppRoute) }
             )
 
             Image(
                 painter = profl,
                 contentDescription = null,
                 modifier = Modifier.height(70.dp).width(40.dp).offset(y = (-15).dp)
+                    .clickable { navController.navigate(SettingsAppRoute) }
             )
         }
 

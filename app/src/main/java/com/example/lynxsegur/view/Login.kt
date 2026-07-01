@@ -1,5 +1,6 @@
 package com.example.lynxsegur.view
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -34,28 +36,47 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.lynxsegur.LynxSegur
-import com.example.lynxsegur.MainApp
+import com.example.lynxsegur.view.AlertsAppRoute
+import com.example.lynxsegur.view.MainAppRoute
+import com.example.lynxsegur.view.RegisterRoute
+import com.example.lynxsegur.view.LynxSegurRoute
+import com.example.lynxsegur.view.ResetPasswordRoute
 import com.example.lynxsegur.R
-import com.example.lynxsegur.Register
-import com.example.lynxsegur.ResetPassword
 import com.example.lynxsegur.model.UserInfo
+import com.example.lynxsegur.model.UserRole
+import com.example.lynxsegur.viewmodel.AlertsViewModel
+import com.example.lynxsegur.viewmodel.CamerasViewModel
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.AuthViewModel
 
+// Ecrã de autenticação da aplicação
 @Composable
 fun Login(navController: NavHostController) {
-    val authViewModel: AuthViewModel = viewModel()
+    // Inicialização dos ViewModels necessários com o contexto da atividade
+    val activity = LocalActivity.current as androidx.activity.ComponentActivity
+    val authViewModel: AuthViewModel = viewModel(activity)
+    val alertsViewModel: AlertsViewModel = viewModel(activity)
+    val camerasViewModel: CamerasViewModel = viewModel(activity)
+    
     LoginContent(
         onLoginClick = { email, pass, onResult ->
-            authViewModel.login(email, pass, onResult)
+            // Tenta efetuar o login e sincroniza os dados do utilizador se for bem-sucedido
+            authViewModel.login(email, pass, { user ->
+                if (user != null) {
+                    alertsViewModel.currentUserId = user.id
+                    alertsViewModel.userRole = user.role
+                    camerasViewModel.currentUserId = user.id
+                }
+                onResult(user)
+            })
         },
         onNavigate = { route ->
             navController.navigate(route)
@@ -63,19 +84,24 @@ fun Login(navController: NavHostController) {
     )
 }
 
+// Componente que define a interface visual do login
 @Composable
 fun LoginContent(
     onLoginClick: (String, String, (UserInfo?) -> Unit) -> Unit,
     onNavigate: (Any) -> Unit
 ) {
     val icon = painterResource(R.drawable.icon_logo_novo)
+    
+    // Estados locais para os campos do formulário
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        // Barra superior decorativa
         Row(
             modifier = Modifier
                 .background(Color(0xFFE6AA05))
@@ -113,6 +139,7 @@ fun LoginContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Campo de entrada do e-mail
             Text(
                 text = "Email",
                 color = Color(0xFFE6AA05),
@@ -147,6 +174,7 @@ fun LoginContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Campo de entrada da palavra-passe com alternância de visibilidade
             Text(
                 text = "Password",
                 color = Color(0xFFE6AA05),
@@ -165,11 +193,22 @@ fun LoginContent(
                         modifier = Modifier.size(32.dp)
                     )
                 },
+                trailingIcon = {
+                    // Botão para mostrar/esconder o texto da password
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            painter = painterResource(id = if (passwordVisible) R.drawable.eye_off else R.drawable.eye),
+                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            tint = Color.Black,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.Black,
@@ -181,6 +220,7 @@ fun LoginContent(
                 )
             )
 
+            // Link para recuperação de palavra-passe
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -195,11 +235,12 @@ fun LoginContent(
                     fontFamily = aldrich,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        onNavigate(ResetPassword)
+                        onNavigate(ResetPasswordRoute)
                     }
                 )
             }
 
+            // Exibição de mensagens de erro se existirem
             if (errorText.isNotEmpty()) {
                 Text(
                     text = errorText,
@@ -211,6 +252,7 @@ fun LoginContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Botão de submissão do login
             Button(
                 onClick = {
                     if (userName.isEmpty()) {
@@ -222,7 +264,12 @@ fun LoginContent(
                     } else {
                         onLoginClick(userName, passUser) { user ->
                             if (user != null) {
-                                onNavigate(MainApp)
+                                // Redirecionamento com base no cargo do utilizador
+                                if (user.role == UserRole.ADMIN) {
+                                    onNavigate(AlertsAppRoute)
+                                } else {
+                                    onNavigate(MainAppRoute)
+                                }
                             } else {
                                 errorText = "Incorrect Email or Password!"
                             }
@@ -240,6 +287,8 @@ fun LoginContent(
                     fontFamily = aldrich
                 )
             }
+            
+            // Link para o ecrã de registo
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -254,7 +303,7 @@ fun LoginContent(
                     fontFamily = aldrich,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        onNavigate(Register)
+                        onNavigate(RegisterRoute)
                     }
                 )
             }
@@ -262,8 +311,9 @@ fun LoginContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Botão para voltar ao ecrã inicial
             Button(
-                onClick = { onNavigate(LynxSegur) },
+                onClick = { onNavigate(LynxSegurRoute) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE6AA05)
                 )
@@ -278,6 +328,7 @@ fun LoginContent(
     }
 }
 
+// Pré-visualização do ecrã de login
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun LoginPreview() {

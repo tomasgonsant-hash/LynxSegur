@@ -24,10 +24,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,9 +37,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.example.lynxsegur.AlertsApp
-import com.example.lynxsegur.CameraApp
-import com.example.lynxsegur.MainApp
+import com.example.lynxsegur.view.CameraAppRoute
+import com.example.lynxsegur.view.AlertsAppRoute
+import com.example.lynxsegur.view.MainAppRoute
+import com.example.lynxsegur.view.SettingsAppRoute
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
@@ -50,17 +49,16 @@ import android.net.Uri
 import android.widget.VideoView
 import androidx.compose.ui.viewinterop.AndroidView
 
-
+// Ecrã de visualização individual de uma câmara
 @Composable
 fun CameraApp(
     navController: NavHostController,
-    cameraData: CameraApp,
+    cameraData: CameraAppRoute,
     viewModel: CamerasViewModel = viewModel(LocalActivity.current as ComponentActivity)
 ){
+    // Recursos gráficos do ecrã
     val ico = painterResource(R.drawable.icon_logo_novo)
     val hamb = painterResource(R.drawable.hamburg)
-    val contCam = painterResource(R.drawable.test1)
-    val contCam2 = painterResource(R.drawable.test2)
     val back = painterResource(R.drawable.back)
     val warning = painterResource(R.drawable.warning)
     val next = painterResource(R.drawable.next)
@@ -68,20 +66,22 @@ fun CameraApp(
     val cam = painterResource(R.drawable.camera)
     val profl = painterResource(R.drawable.person)
 
-    // Decidir o tipo de vídeo de forma randómica assim que abre (70% normal, 20% fake, 10% alerta)
+    // Lógica para simular diferentes cenários de vídeo (Normal, Falso ou Alerta)
     val videoType = remember(cameraData.id) {
         val random = (0..100).random()
         when {
-            random < 70 -> 0 // Normal
-            random < 90 -> 1 // Fake
-            else -> 2        // Alerta
+            random < 70 -> 0 // Cenário Normal
+            random < 90 -> 1 // Cenário Falso (Suspeito mas inofensivo)
+            else -> 2        // Cenário de Alerta Real
         }
     }
 
+    // Procura a câmara atual e a sua posição na lista
     val camera = viewModel.list.find { it.id == cameraData.id }
     val currentIndex = viewModel.list.indexOfFirst { it.id == cameraData.id }
     val totalCameras = viewModel.list.size
 
+    // Determina qual recurso de vídeo exibir com base no tipo sorteado
     val videoRes = when(videoType){
         1 -> camera?.videoFake ?: R.raw.front
         2 -> camera?.videoAlert ?: R.raw.front
@@ -91,6 +91,7 @@ fun CameraApp(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        // Barra superior de navegação
         Row(
             modifier = Modifier
                 .background(Color(0xFFE6AA05))
@@ -101,19 +102,19 @@ fun CameraApp(
             Spacer(modifier = Modifier.width(24.dp))
             Image(
                 painter = ico,
-                contentDescription = "Icon App",
+                contentDescription = "App Icon",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .height(70.dp)
                     .width(40.dp)
-                    .clickable { navController.navigate(MainApp) }
+                    .clickable { navController.navigate(MainAppRoute) }
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             Image(
                 painter = hamb,
-                contentDescription = "Menu Hamburguer",
+                contentDescription = "Hamburger Menu",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .height(70.dp)
@@ -130,6 +131,7 @@ fun CameraApp(
         ){
             Spacer(modifier = Modifier.height(40.dp))
 
+            // Exibe informações da câmara se encontrada
             if (camera != null){
                 Text(
                     text = "Name: ${camera.name}",
@@ -152,6 +154,7 @@ fun CameraApp(
                 )
             }
 
+            // Reprodutor de vídeo integrado via AndroidView
             Box(
                 modifier = Modifier
                     .height(350.dp)
@@ -177,16 +180,18 @@ fun CameraApp(
 
             Spacer(modifier = Modifier.height(40.dp))
 
+            // Controlos de navegação entre câmaras e botão de pânico
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
+                // Navega para a câmara anterior
                 Button(
                     onClick = {
                         if (totalCameras > 0) {
                             val prevIndex = if (currentIndex > 0) currentIndex - 1 else totalCameras - 1
                             val prevId = viewModel.list[prevIndex].id
-                            navController.navigate(CameraApp(prevId))
+                            navController.navigate(CameraAppRoute(prevId))
                         }
                     },
                     modifier = Modifier.size(60.dp),
@@ -203,11 +208,12 @@ fun CameraApp(
                     )
                 }
 
+                // Botão para disparar um alerta manualmente
                 Button(
                     onClick = {
                         if (camera != null){
                             viewModel.triggerAlarm(camera, videoRes)
-                            navController.navigate(AlertsApp)
+                            navController.navigate(AlertsAppRoute)
                         }
                     },
                     modifier = Modifier.size(60.dp),
@@ -224,12 +230,13 @@ fun CameraApp(
                     )
                 }
 
+                // Navega para a próxima câmara
                 Button(
                     onClick = {
                         if (totalCameras > 0) {
                             val nextIndex = (currentIndex + 1) % totalCameras
                             val nextId = viewModel.list[nextIndex].id
-                            navController.navigate(CameraApp(nextId))
+                            navController.navigate(CameraAppRoute(nextId))
                         }
                     },
                     modifier = Modifier.size(60.dp),
@@ -248,6 +255,7 @@ fun CameraApp(
             }
         }
 
+        // Barra inferior de navegação global
         Row(
             modifier = Modifier
                 .background(Color(0xFFE6AA05))
@@ -259,14 +267,15 @@ fun CameraApp(
 
             Image(
                 painter = alert,
-                contentDescription = null,
+                contentDescription = "Alerts",
                 modifier = Modifier
                     .height(70.dp)
                     .width(40.dp)
                     .offset(y = (-15).dp)
-                    .clickable{ navController.navigate(AlertsApp) }
+                    .clickable{ navController.navigate(AlertsAppRoute) }
             )
 
+            // Destaque visual da secção de câmaras ativa
             Box(
                 modifier = Modifier
                     .size(60.dp)
@@ -292,11 +301,13 @@ fun CameraApp(
                     .height(70.dp)
                     .width(40.dp)
                     .offset(y = (-15).dp)
+                    .clickable { navController.navigate(SettingsAppRoute) }
             )
         }
     }
 }
 
+// Pré-visualização do ecrã individual de câmara
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun CameraAppPreview(){
@@ -312,7 +323,7 @@ fun CameraAppPreview(){
             )
             CameraApp(
                 navController,
-                cameraData = CameraApp(1),
+                cameraData = CameraAppRoute(1),
                 viewModel = viewModel()
             )
         }

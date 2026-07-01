@@ -1,5 +1,6 @@
 package com.example.lynxsegur.view
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -34,26 +37,43 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.lynxsegur.Login
-import com.example.lynxsegur.MainApp
+import com.example.lynxsegur.view.MainAppRoute
+import com.example.lynxsegur.view.LoginRoute
 import com.example.lynxsegur.R
 import com.example.lynxsegur.model.UserInfo
+import com.example.lynxsegur.model.UserRole
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
+import com.example.lynxsegur.viewmodel.AlertsViewModel
+import com.example.lynxsegur.viewmodel.CamerasViewModel
 import com.example.lynxsegur.viewmodel.AuthViewModel
 
+// Ecrã de registo de novos utilizadores
 @Composable
 fun Register(navController: NavHostController) {
-    val authViewModel: AuthViewModel = viewModel()
+    // Inicialização dos ViewModels partilhados
+    val activity = LocalActivity.current as androidx.activity.ComponentActivity
+    val authViewModel: AuthViewModel = viewModel(activity)
+    val alertsViewModel: AlertsViewModel = viewModel(activity)
+    val camerasViewModel: CamerasViewModel = viewModel(activity)
+    
     RegisterContent(
         onRegisterClick = { newUser, onSuccess ->
-            authViewModel.register(newUser, onSuccess)
+            // Efetua o registo e inicializa a sessão para os outros ecrãs
+            authViewModel.register(newUser) { registeredUser ->
+                alertsViewModel.currentUserId = registeredUser.id
+                alertsViewModel.userRole = registeredUser.role
+                camerasViewModel.currentUserId = registeredUser.id
+                onSuccess()
+            }
         },
         onNavigate = { route ->
             navController.navigate(route)
@@ -61,15 +81,21 @@ fun Register(navController: NavHostController) {
     )
 }
 
+// Interface do formulário de registo
 @Composable
 fun RegisterContent(
     onRegisterClick: (UserInfo, () -> Unit) -> Unit,
     onNavigate: (Any) -> Unit
 ) {
     val icon = painterResource(R.drawable.icon_logo_novo)
+    
+    // Estados locais do formulário
     var userName by remember { mutableStateOf("") }
     var passUser by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var isAdmin by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf("") }
 
     Column(
@@ -163,11 +189,22 @@ fun RegisterContent(
                         modifier = Modifier.size(32.dp)
                     )
                 },
+                trailingIcon = {
+                    // Controla a visibilidade da palavra-passe principal
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            painter = painterResource(id = if (passwordVisible) R.drawable.eye_off else R.drawable.eye),
+                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            tint = Color.Black,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.Black,
@@ -199,11 +236,22 @@ fun RegisterContent(
                         modifier = Modifier.size(32.dp)
                     )
                 },
+                trailingIcon = {
+                    // Controla a visibilidade da confirmação da palavra-passe
+                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                        Icon(
+                            painter = painterResource(id = if (confirmPasswordVisible) R.drawable.eye_off else R.drawable.eye),
+                            contentDescription = if (confirmPasswordVisible) "Hide password" else "Show password",
+                            tint = Color.Black,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.Black,
@@ -214,6 +262,26 @@ fun RegisterContent(
                     unfocusedIndicatorColor = Color.Transparent
                 )
             )
+
+            // Opção para criar conta de administrador (apenas para testes)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+            ) {
+                Checkbox(
+                    checked = isAdmin,
+                    onCheckedChange = { isAdmin = it },
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = Color(0xFFE6AA05),
+                        uncheckedColor = Color(0xFFE6AA05)
+                    )
+                )
+                Text(
+                    text = "Register as Admin",
+                    color = Color(0xFFE6AA05),
+                    fontFamily = aldrich
+                )
+            }
 
             if (errorText.isNotEmpty()) {
                 Text(
@@ -226,6 +294,7 @@ fun RegisterContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Submete o registo do utilizador
             Button(
                 onClick = {
                     if (userName.isEmpty()) {
@@ -235,9 +304,17 @@ fun RegisterContent(
                     } else if (passUser != confirmPass) {
                         errorText = "Passwords do not match"
                     } else {
-                        val newUser = UserInfo(email = userName, password = passUser)
+                        val newUser = UserInfo(
+                            email = userName,
+                            password = passUser,
+                            role = if (isAdmin) UserRole.ADMIN else UserRole.USER
+                        )
                         onRegisterClick(newUser) {
-                            onNavigate(MainApp)
+                            if (isAdmin) {
+                                onNavigate(LoginRoute)
+                            } else {
+                                onNavigate(MainAppRoute)
+                            }
                         }
                     }
                 },
@@ -252,6 +329,8 @@ fun RegisterContent(
                     fontFamily = aldrich
                 )
             }
+            
+            // Link de regresso para quem já tem conta
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -266,7 +345,7 @@ fun RegisterContent(
                     fontFamily = aldrich,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        onNavigate(Login)
+                        onNavigate(LoginRoute)
                     }
                 )
             }
@@ -276,6 +355,7 @@ fun RegisterContent(
     }
 }
 
+// Pré-visualização do ecrã de registo
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun RegisterPreview() {

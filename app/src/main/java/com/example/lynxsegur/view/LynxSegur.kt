@@ -23,16 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.example.lynxsegur.Login
 import com.example.lynxsegur.R
-import com.example.lynxsegur.Register
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 
+// Ecrã inicial de boas-vindas da aplicação LynxSegur
 @Composable
 fun LynxSegur(navController: NavHostController){
     val icon = painterResource(R.drawable.icon_logo_novo)
-
 
     Column(
         modifier = Modifier
@@ -41,6 +39,7 @@ fun LynxSegur(navController: NavHostController){
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Logótipo central da aplicação
         Image(
             painter = icon,
             contentDescription = null,
@@ -48,6 +47,7 @@ fun LynxSegur(navController: NavHostController){
             modifier = Modifier.height(250.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
+        // Nome da aplicação com fonte personalizada
         Text(
             text = "LynxSegur",
             color = Color(0xFFE6AA05),
@@ -56,8 +56,9 @@ fun LynxSegur(navController: NavHostController){
         )
         Spacer(modifier = Modifier.height(60.dp))
 
+        // Botão para navegar para o ecrã de login
         Button(
-            onClick = {navController.navigate(Login)},
+            onClick = {navController.navigate(LoginRoute)},
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFFE6AA05)
             ),
@@ -73,8 +74,9 @@ fun LynxSegur(navController: NavHostController){
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Botão para navegar para o ecrã de registo (Sign In)
         Button(
-            onClick = {navController.navigate(Register)},
+            onClick = {navController.navigate(RegisterRoute)},
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFFE6AA05)
             ),
@@ -90,6 +92,7 @@ fun LynxSegur(navController: NavHostController){
     }
 }
 
+// Visualização prévia do ecrã de boas-vindas
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun LynxSegurPreview(){

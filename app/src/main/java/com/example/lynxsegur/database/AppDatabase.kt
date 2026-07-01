@@ -12,10 +12,12 @@ import com.example.lynxsegur.model.AlertInfo
 import com.example.lynxsegur.model.UserInfo
 import com.example.lynxsegur.model.CameraInfo
 
-@Database(entities = [UserInfo::class, CameraInfo::class, AlertInfo::class], version = 3, exportSchema = false)
+// Definição da base de dados Room para persistência de dados local
+@Database(entities = [UserInfo::class, CameraInfo::class, AlertInfo::class], version = 4, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase(){
 
+    // Métodos abstratos para obter os DAOs
     abstract fun userDao(): UserDao
     abstract fun cameraDao(): CameraDao
     abstract fun alertDao(): AlertDao
@@ -24,13 +26,17 @@ abstract class AppDatabase : RoomDatabase(){
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        // Padrão Singleton para garantir uma única instância da base de dados
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "lynx_database"
-                ).build()
+                )
+                    // Permite que a base de dados seja reiniciada se o esquema mudar
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

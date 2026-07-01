@@ -33,22 +33,25 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.lynxsegur.Login
 import com.example.lynxsegur.R
 import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.AuthViewModel
 
+// Ecrã dedicado à recuperação de palavra-passe
 @Composable
 fun ResetPassword(navController: NavHostController) {
     val authViewModel: AuthViewModel = viewModel()
     ResetPasswordContent(
         onResetClick = { email, newPass, onResult ->
+            // Chama a lógica de atualização na base de dados
             authViewModel.resetPassword(email, newPass, onResult)
         },
         onNavigate = { route ->
@@ -57,20 +60,26 @@ fun ResetPassword(navController: NavHostController) {
     )
 }
 
+// Interface para inserção do novo código de acesso
 @Composable
 fun ResetPasswordContent(
     onResetClick: (String, String, (Boolean) -> Unit) -> Unit,
     onNavigate: (Any) -> Unit
 ) {
     val icon = painterResource(R.drawable.icon_logo_novo)
+    
+    // Estados locais para gestão do formulário de reset
     var user by remember { mutableStateOf("") }
     var newPass by remember { mutableStateOf("") }
     var confirmPass by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        // Barra superior decorativa
         Row(
             modifier = Modifier
                 .background(Color(0xFFE6AA05))
@@ -105,6 +114,7 @@ fun ResetPasswordContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Campo para introduzir o e-mail da conta a recuperar
             Text(
                 text = "Email",
                 color = Color(0xFFE6AA05),
@@ -139,6 +149,7 @@ fun ResetPasswordContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Novo campo de password com controlo de visibilidade
             Text(
                 text = "New Password",
                 color = Color(0xFFE6AA05),
@@ -157,11 +168,22 @@ fun ResetPasswordContent(
                         modifier = Modifier.size(32.dp)
                     )
                 },
+                trailingIcon = {
+                    // Botão alternador de visibilidade (olho)
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            painter = painterResource(id = if (passwordVisible) R.drawable.eye_off else R.drawable.eye),
+                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            tint = Color.Black,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.Black,
@@ -175,6 +197,7 @@ fun ResetPasswordContent(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            // Campo para confirmação da nova password
             Text(
                 text = "Confirm Password",
                 color = Color(0xFFE6AA05),
@@ -193,11 +216,22 @@ fun ResetPasswordContent(
                         modifier = Modifier.size(32.dp)
                     )
                 },
+                trailingIcon = {
+                    // Botão alternador de visibilidade para o campo de confirmação
+                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                        Icon(
+                            painter = painterResource(id = if (confirmPasswordVisible) R.drawable.eye_off else R.drawable.eye),
+                            contentDescription = if (confirmPasswordVisible) "Hide password" else "Show password",
+                            tint = Color.Black,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.Black,
@@ -220,6 +254,7 @@ fun ResetPasswordContent(
 
             Spacer(modifier = Modifier.height(88.dp))
 
+            // Botão para submeter a alteração
             Button(
                 onClick = {
                     if (user.isEmpty()) {
@@ -231,7 +266,8 @@ fun ResetPasswordContent(
                     } else {
                         onResetClick(user, newPass) { ok ->
                             if (ok) {
-                                onNavigate(Login)
+                                // Redireciona para o login após sucesso
+                                onNavigate(LoginRoute)
                             } else {
                                 errorText = "Incorrect data!"
                             }
@@ -253,6 +289,7 @@ fun ResetPasswordContent(
     }
 }
 
+// Pré-visualização do ecrã de recuperação de password
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ResetPasswordPreview() {
