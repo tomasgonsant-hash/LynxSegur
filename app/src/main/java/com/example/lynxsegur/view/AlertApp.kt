@@ -25,16 +25,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.lynxsegur.view.MainAppRoute
 import com.example.lynxsegur.view.CamerasAppRoute
 import com.example.lynxsegur.view.SettingsAppRoute
 import com.example.lynxsegur.R
 import com.example.lynxsegur.model.UserRole
+import com.example.lynxsegur.ui.theme.LynxSegurTheme
 import com.example.lynxsegur.ui.theme.aldrich
 import com.example.lynxsegur.viewmodel.AlertsViewModel
 
@@ -226,5 +229,23 @@ fun AlertApp(
             navController = navController,
             userRole = viewModel.userRole
         )
+    }
+}
+
+// Visualização prévia do ecrã de detalhe de alerta
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun AlertAppPreview() {
+    val navController = rememberNavController()
+    LynxSegurTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.background),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+            AlertApp(navController)
+        }
     }
 }
