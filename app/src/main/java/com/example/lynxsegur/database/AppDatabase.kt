@@ -12,7 +12,7 @@ import com.example.lynxsegur.model.AlertInfo
 import com.example.lynxsegur.model.UserInfo
 import com.example.lynxsegur.model.CameraInfo
 
-// Definição da base de dados Room para persistência de dados local
+// Definição da base de dados Room
 @Database(entities = [UserInfo::class, CameraInfo::class, AlertInfo::class], version = 4, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase(){

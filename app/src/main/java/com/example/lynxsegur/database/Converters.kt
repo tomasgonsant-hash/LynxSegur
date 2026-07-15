@@ -3,9 +3,9 @@ package com.example.lynxsegur.database
 import androidx.room.TypeConverter
 import com.example.lynxsegur.model.UserRole
 
-// Conversores de tipos para permitir que o Room guarde objetos complexos (ex: Enums)
+// Conversores de tipos para permitir que o Room guarde objetos complexos
 class Converters {
-    // Converte o cargo (Enum) para uma String para guardar na BD
+    // Converte o cargo para uma String para guardar na BD
     @TypeConverter
     fun fromUserRole(role: UserRole): String {
         return role.name

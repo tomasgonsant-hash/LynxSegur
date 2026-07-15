@@ -17,11 +17,11 @@ interface AlertDao {
     @Query("SELECT * FROM alerts WHERE userId = :userId ORDER BY timestamp DESC")
     fun getAlertsByUser(userId: Int): Flow<List<AlertInfo>>
 
-    // Obtém todos os alertas do sistema (utilizado por administradores)
+    // Obtém todos os alertas do sistema
     @Query("SELECT * FROM alerts ORDER BY timestamp DESC")
     fun getAllAlerts(): Flow<List<AlertInfo>>
 
-    // Atualiza o estado de um alerta (TRUE, FALSE ou PENDING)
+    // Atualiza o estado de um alerta
     @Query("UPDATE alerts SET status = :newStatus WHERE id = :alertId")
     suspend fun updateAlertStatus(alertId: Int, newStatus: String)
 
@@ -29,7 +29,7 @@ interface AlertDao {
     @Query("SELECT * FROM alerts WHERE id = :alertId")
     suspend fun getAlertById(alertId: Int): AlertInfo?
 
-    // Elimina todos os alertas de um utilizador (limpeza de conta)
+    // Elimina todos os alertas de um utilizador
     @Query("DELETE FROM alerts WHERE userId = :userId")
     suspend fun deleteAlertsByUser(userId: Int)
 
@@ -37,7 +37,7 @@ interface AlertDao {
     @Query("DELETE FROM alerts WHERE userId = :userId AND status = 'FALSE'")
     suspend fun deleteFalseAlertsByUser(userId: Int)
 
-    // Elimina todos os alertas marcados como falsos no sistema (Admin)
+    // Elimina todos os alertas marcados como falsos no sistema
     @Query("DELETE FROM alerts WHERE status = 'FALSE'")
     suspend fun deleteAllFalseAlerts()
 }

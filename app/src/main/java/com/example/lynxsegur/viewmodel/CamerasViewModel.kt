@@ -11,19 +11,19 @@ import com.example.lynxsegur.model.CameraInfo
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-// ViewModel responsável pela gestão da lista de câmaras e disparo de alarmes
+// ViewModel responsável pela gestão da lista de câmaras e trigger de alarmes
 class CamerasViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getDatabase(application)
     private val cameraDao = db.cameraDao()
 
-    // ID do utilizador logado. Ao mudar, reinicia a observação da BD.
+    // ID do utilizador com sessão iniciada. Ao mudar, reinicia a observação da BD.
     var currentUserId: Int = -1
         set(value) {
             field = value
             startObserving(value)
         }
 
-    // Lista de câmaras reativa para a interface
+    // Lista de câmaras para a interface
     private val _list = mutableStateListOf<CameraInfo>()
     val list: List<CameraInfo> get() = _list
 

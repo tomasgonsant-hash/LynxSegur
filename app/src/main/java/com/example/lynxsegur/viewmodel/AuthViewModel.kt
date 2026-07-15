@@ -21,7 +21,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application){
     private val db = AppDatabase.getDatabase(application)
     private val userDao = db.userDao()
 
-    // Estado que armazena o utilizador atualmente logado
+    // Estado que armazena o utilizador com conta Iniciada
     var currentUser by mutableStateOf<UserInfo?>(null)
 
     // Efetua o registo de um novo utilizador e inicia a sessão
@@ -43,7 +43,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application){
         }
     }
 
-    // Atualiza a foto de perfil, copiando o ficheiro para o armazenamento interno da app
+    // Atualiza a foto de perfil
     fun updateProfileImage(uriString: String) {
         val user = currentUser ?: return
         val context = getApplication<Application>().applicationContext

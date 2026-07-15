@@ -19,26 +19,26 @@ import kotlinx.coroutines.flow.combine
 
 // ViewModel responsável pela gestão da lista e estado dos alertas
 class AlertsViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.getDatabase(application)
-    private val alertDao = db.alertDao()
+    private val db = AppDatabase.getDatabase(application) // Instância da base de dados
+    private val alertDao = db.alertDao()                   // DAO para operações de alertas
 
     // ID do utilizador atual para filtragem de alertas
-    var currentUserId = -1
+    var currentUserId = -1 // ID do utilizador logado
         set(value) {
             field = value
             _userIdFlow.value = value
         }
-    private val _userIdFlow = MutableStateFlow(-1)
+    private val _userIdFlow = MutableStateFlow(-1) // Flow interno para reatividade do ID
 
     // Cargo do utilizador para determinar permissões de visualização
-    var userRole: UserRole = UserRole.USER
+    var userRole: UserRole = UserRole.USER // Cargo para controlo de acesso
         set(value) {
             field = value
             _userRoleFlow.value = value
         }
-    private val _userRoleFlow = MutableStateFlow(UserRole.USER)
+    private val _userRoleFlow = MutableStateFlow(UserRole.USER) // Flow interno para reatividade do cargo
 
-    // Lista de alertas reativa que se ajusta conforme o utilizador e o seu cargo
+    // Lista de alertas que se ajusta conforme o utilizador e o seu cargo
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val alertsList: StateFlow<List<AlertInfo>> = combine(_userIdFlow, _userRoleFlow) { userId, role ->
         userId to role
@@ -52,7 +52,7 @@ class AlertsViewModel(application: Application) : AndroidViewModel(application) 
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Alerta que está a ser visualizado em detalhe no momento
-    var activeAlert by mutableStateOf<AlertInfo?>(null)
+    var activeAlert by mutableStateOf<AlertInfo?>(null) // Alerta selecionado para detalhe
 
     // Seleciona um alerta para exibição
     fun selectAlert(alertId: Int){
@@ -74,7 +74,7 @@ class AlertsViewModel(application: Application) : AndroidViewModel(application) 
     fun clearFalseAlerts() {
         viewModelScope.launch {
             if (userRole == UserRole.ADMIN) {
-                // Admin limpa alertas falsos de todo o sistema
+                // Admin limpa alertas falsos do sistema
                 alertDao.deleteAllFalseAlerts()
             } else if (currentUserId != -1) {
                 // Utilizador limpa apenas os seus alertas falsos

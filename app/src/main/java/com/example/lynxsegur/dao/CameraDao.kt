@@ -11,23 +11,23 @@ import kotlinx.coroutines.flow.Flow
 // Interface de acesso a dados para a tabela de câmaras
 @Dao
 interface CameraDao {
-    // Obtém todas as câmaras registadas no sistema
+    // Obtém todas as câmaras do sistema
     @Query("SELECT * FROM cameras")
     fun getAllCameras(): Flow<List<CameraInfo>>
 
-    // Obtém o fluxo de câmaras associadas a um utilizador específico
+    // Obtém as câmaras associadas a um utilizador
     @Query("SELECT * FROM cameras WHERE userId = :userId")
     fun getCamerasByUser(userId: Int): Flow<List<CameraInfo>>
 
-    // Regista uma nova câmara ou substitui se já existir
+    // Regista uma nova câmara
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCamera(camera: CameraInfo)
 
-    // Remove uma câmara individual
+    // Remove uma câmara
     @Delete
     suspend fun deleteCamera(camera: CameraInfo)
 
-    // Remove todas as câmaras de um utilizador (limpeza de conta)
+    // Elimina todas as câmaras de um utilizador
     @Query("DELETE FROM cameras WHERE userId = :userId")
     suspend fun deleteCamerasByUser(userId: Int)
 }

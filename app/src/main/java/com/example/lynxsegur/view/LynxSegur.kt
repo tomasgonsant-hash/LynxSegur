@@ -74,7 +74,7 @@ fun LynxSegur(navController: NavHostController){
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Botão para navegar para o ecrã de registo (Sign In)
+        // Botão para navegar para o ecrã de registo
         Button(
             onClick = {navController.navigate(RegisterRoute)},
             colors = ButtonDefaults.buttonColors(
