@@ -1,3 +1,114 @@
-Olá :)
+# LynxSegur
 
-Ola Tomi tudo bem
+## Sobre o Projeto
+A LynxSegur é uma aplicação móvel de videovigilância desenvolvida no âmbito da Unidade Curricular de Projeto Aplicado. 
+O principal objetivo da aplicação é permitir que os utilizadores monitorizem remotamente as suas câmaras de segurança, 
+recebam alertas em caso de atividade suspeita e façam a gestão dos seus dispositivos de forma simples e intuitiva.
+
+Para além da aplicação móvel, foi também desenvolvido um website de apresentação do projeto, 
+onde são apresentadas as principais funcionalidades da plataforma, a equipa de desenvolvimento e um screencast demonstrativo da aplicação.
+
+---
+
+## Funcionalidades
+A aplicação disponibiliza um conjunto de funcionalidades destinadas tanto a utilizadores comuns como a administradores.
+
+### Utilizadores
+- Registo e autenticação de utilizadores;
+- Recuperação de palavra-passe;
+- Gestão do perfil de utilizador;
+- Alteração da fotografia de perfil;
+- Adição e remoção de câmaras;
+- Associação de câmaras a diferentes divisões da habitação;
+- Visualização das câmaras em direto;
+- Navegação entre câmaras (Ronda Virtual);
+- Receção e consulta de alertas;
+- Visualização dos vídeos associados aos alertas;
+- Trigger manual de alertas de emergência.
+
+### Administradores
+- Visualização de todos os alertas do sistema;
+- Validação de alertas como ameaça real ou falso alarme;
+- Gestão centralizada das ocorrências;
+- Limpeza automática dos falsos alertas.
+
+---
+
+## Tecnologias Utilizadas
+
+### Aplicação Móvel
+- Kotlin
+- Android Studio
+- Jetpack Compose
+- Room Database
+- MVVM
+
+### Base de Dados
+- SQLite (Room)
+
+
+### Ferramentas de Desenvolvimento
+- Android Studio
+- Visual Studio
+- Word
+- PowerPoint
+- Figma
+- Mermaid
+- Adobe Ilustrator
+- Adobe AfterEfects
+- Discord
+- GitHub
+
+---
+
+## Arquitetura
+
+A aplicação foi desenvolvida recorrendo ao padrão arquitetural **MVVM (Model-View-ViewModel)**, permitindo separar a interface gráfica, a lógica da aplicação e o acesso aos dados.
+
+A persistência da informação é assegurada através da biblioteca **Room**, responsável pela comunicação com a base de dados SQLite.
+
+---
+
+## Estrutura do Projeto
+
+```
+app
+├── dao
+├── database
+├── model
+├── view
+├── viewmodel
+└── ui.theme
+```
+
+---
+
+## Objetivo
+
+O principal objetivo da LynxSegur é disponibilizar uma solução simples e acessível para monitorização remota de sistemas de videovigilância, permitindo acompanhar ocorrências em tempo real e facilitar a resposta a situações de potencial risco.
+
+---
+
+## Demonstração
+
+O projeto inclui:
+
+- Aplicação Android;
+- Website institucional;
+- Screencast demonstrativo das principais funcionalidades.
+
+---
+
+## Equipa
+
+Projeto desenvolvido por:
+
+- Tomás dos Santos
+- Carlos Fuzil
+- Pedro
+
+---
+
+## Licença
+
+Este projeto foi desenvolvido exclusivamente para fins académicos no âmbito da Unidade Curricular de Projeto Aplicado.
