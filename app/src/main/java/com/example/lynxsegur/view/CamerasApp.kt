@@ -116,7 +116,7 @@ fun CamerasApp(
 
             Spacer(modifier = Modifier.height(64.dp))
 
-            // Lista rolável de câmaras
+            // Lista de câmaras
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
